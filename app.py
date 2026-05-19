@@ -836,6 +836,8 @@ class SemanticAnalyzer:
     def visit_expr(self, expr):
 
         if isinstance(expr, NumberExpr):
+            if "." in expr.value or "e" in expr.value.lower():
+                return "value"
             return "score"
 
         if isinstance(expr, StringExpr):
@@ -1372,20 +1374,25 @@ class CompilerIDE:
         return "break"
 
     def _bind_clipboard_shortcuts(self) -> None:
-        # Ctrl shortcuts for Windows/Linux + Command shortcuts for macOS.
+        # Ctrl shortcuts for Windows/Linux
         self.editor.bind("<Control-c>", lambda e: self._copy_from_widget(self.editor))
         self.editor.bind("<Control-v>", lambda e: self._paste_to_widget(self.editor))
         self.editor.bind("<Control-x>", lambda e: self._cut_from_widget(self.editor))
         self.editor.bind("<Control-a>", lambda e: self._select_all_in_widget(self.editor))
-        self.editor.bind("<Command-c>", lambda e: self._copy_from_widget(self.editor))
-        self.editor.bind("<Command-v>", lambda e: self._paste_to_widget(self.editor))
-        self.editor.bind("<Command-x>", lambda e: self._cut_from_widget(self.editor))
-        self.editor.bind("<Command-a>", lambda e: self._select_all_in_widget(self.editor))
 
         self.terminal.bind("<Control-c>", lambda e: self._copy_from_widget(self.terminal))
         self.terminal.bind("<Control-a>", lambda e: self._select_all_in_widget(self.terminal))
-        self.terminal.bind("<Command-c>", lambda e: self._copy_from_widget(self.terminal))
-        self.terminal.bind("<Command-a>", lambda e: self._select_all_in_widget(self.terminal))
+
+        # Command shortcuts exclusively for macOS (darwin)
+        import sys
+        if sys.platform == "darwin":
+            self.editor.bind("<Command-c>", lambda e: self._copy_from_widget(self.editor))
+            self.editor.bind("<Command-v>", lambda e: self._paste_to_widget(self.editor))
+            self.editor.bind("<Command-x>", lambda e: self._cut_from_widget(self.editor))
+            self.editor.bind("<Command-a>", lambda e: self._select_all_in_widget(self.editor))
+
+            self.terminal.bind("<Command-c>", lambda e: self._copy_from_widget(self.terminal))
+            self.terminal.bind("<Command-a>", lambda e: self._select_all_in_widget(self.terminal))
 
     def _copy_from_widget(self, widget: tk.Text) -> str:
         widget.event_generate("<<Copy>>")
